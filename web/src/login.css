@@ -1,0 +1,97 @@
+/* 登录 */
+.login-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 52px);
+  background: radial-gradient(ellipse at 5% 18%, #e4efda, transparent 48%),
+              radial-gradient(ellipse at 96% 90%, #f6efd7, transparent 46%), #f7f9f3;
+}
+.login-card {
+  width: min(100%, 916px);
+  display: grid;
+  grid-template-columns: 47% 53%;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 30px;
+  box-shadow: 0 2px 6px #254b3510, 0 28px 78px -23px #23493439;
+}
+.login-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 40px 10% 276px;
+  color: #fffdec;
+  background: linear-gradient(155deg, #164438, #225a47 53%);
+}
+.login-brand { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 22px; }
+.login-brand img { border-radius: 12px; box-shadow: 0 0 0 1px #efffc340; }
+.login-art p { margin-top: 52px; font-size: clamp(26px, 3vw, 35px); font-weight: 600; line-height: 1.5; }
+.login-scene { position: absolute; inset: auto 0 0; z-index: -1; }
+.login-scene img { width: 154%; max-width: none; margin-left: -40%; }
+.login-scene i {
+  position: absolute; width: 10px; aspect-ratio: 1; background: #fff0b7;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+}
+.login-scene i:nth-of-type(1) { left: 12%; top: 19%; }
+.login-scene i:nth-of-type(2) { right: 21%; top: -10%; width: 15px; animation-delay: -.8s; }
+.login-scene i:nth-of-type(3) { right: 13%; top: 8%; width: 7px; animation-delay: -1.6s; }
+.login-form { align-self: center; min-width: 0; padding: 50px clamp(35px, 5vw, 72px); }
+.login-form h1 { font-size: 30px; letter-spacing: -.02em; }
+.login-subtitle { color: #68796e; font-size: 14px; margin: 11px 0 34px; }
+.login-form label { display: block; margin: 22px 0 8px; font-size: 14px; font-weight: 600; }
+.login-field {
+  display: flex; align-items: center; gap: 12px; padding-left: 15px;
+  background: #fbfcf9; color: #809284; border: 1px solid #dae4d8; border-radius: 13px;
+}
+.login-field:focus-within { background: white; border-color: #578269; box-shadow: 0 0 0 4px #deecdeaa; color: #225a47; }
+.login-field input { min-width: 0; flex: 1; height: 50px; outline: none; font-size: 16px; color: #213f33; }
+.login-field input:only-of-type:last-child { margin-right: 14px; }
+.login-field input::placeholder { color: #909f94; font-size: 14px; }
+.login-field button { display: grid; width: 46px; height: 46px; place-items: center; border-radius: 11px; }
+.login-field button:hover { color: #225a47; }
+.login-error { min-height: 38px; padding: 7px 0; color: #ae4237; font-size: 13px; }
+.login-error span { display: block; }
+.login-submit {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 50px; color: white; background: #225a47; font-weight: 600;
+  border-radius: 13px; box-shadow: 0 7px 16px #225a471c;
+}
+.login-submit:hover { background: #194b3a; }
+.login-submit:disabled { background: #517763; cursor: wait; }
+@media (max-width: 760px) {
+  .login-card { grid-template-columns: 100%; width: min(100%, 435px); border-radius: 23px; }
+  .login-art { padding: 0 26px; min-height: 122px; display: flex; align-items: center; }
+  .login-art p { display: none; }
+  .login-scene { width: 63%; left: auto; overflow: hidden; }
+  .login-scene img { width: 100%; margin-left: 0; }
+  .login-scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #225a47 2%, #225a47d9 13%, #225a4726 45%, transparent 68%); }
+  .login-form { padding: 31px 26px 36px; }
+  .login-form h1 { font-size: 26px; }
+  .login-subtitle { margin-bottom: 24px; }
+  .login-form label { margin-top: 17px; }
+}
+@media (max-height: 500px) and (max-width: 760px) {
+  .login-page { align-items: start; }
+  .login-art { min-height: 76px; }
+  .login-form { padding-top: 20px; padding-bottom: 21px; }
+  .login-subtitle { margin-bottom: 12px; }
+  .login-form label { margin-top: 12px; }
+}
+@media (max-height: 520px) and (min-width: 761px) {
+  .login-card { grid-template-columns: 40% 60%; width: min(100%, 780px); }
+  .login-art { padding: 32px 10% 205px; }
+  .login-art p { margin-top: 26px; }
+  .login-form { padding-top: 24px; padding-bottom: 24px; }
+  .login-subtitle { margin-bottom: 15px; }
+  .login-form label { margin-top: 14px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-card { animation: appear .42s var(--ease-settle) backwards; }
+  .login-scene { animation: rise .65s .06s var(--ease-settle) backwards; }
+  .login-scene i { animation-name: twinkle; animation-duration: 3.6s; animation-iteration-count: infinite; }
+  .login-field { transition: border-color .18s, box-shadow .2s, background .2s, color .2s; }
+  .login-error span { animation: rise .2s var(--ease-settle); }
+}
+@keyframes twinkle { 0%, 100% { opacity: .34; scale: .7; } 50% { opacity: 1; scale: 1.15; } }

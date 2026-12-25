@@ -1,0 +1,116 @@
+name: shizhi
+
+x-common: &common
+  restart: unless-stopped
+  networks: [private]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-health: &health
+  interval: 30s
+  timeout: 5s
+  retries: 4
+  start_period: 10s
+  start_interval: 2s
+
+services:
+  postgres:
+    <<: *common
+    image: pgvector/pgvector:1.0.0-pg18-trixie@sha256:63e9cea029fb69c2afb405eadc3e39e40d0619028d7745d203c04fd3352d3f2d
+    cpus: 0.9
+    mem_limit: 1g
+    pids_limit: 160
+    shm_size: 128m
+    stop_grace_period: 60s
+    environment:
+      POSTGRES_DB: shizhi
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_admin
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    command: [postgres, -c, shared_buffers=128MB, -c, max_connections=50, -c, max_wal_size=512MB, -c, temp_file_limit=256MB]
+    secrets: [pg_admin, pg_migrator, pg_app]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./init.sql:/docker-entrypoint-initdb.d/10-shizhi.sql:ro
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "PGPASSWORD=$$(cat /run/secrets/pg_app) psql -X -h 127.0.0.1 -U shizhi_app -d shizhi -Atqc 'SELECT vector_dims(array[1,2]::vector)' | grep -qx 2"]
+
+  valkey:
+    <<: *common
+    image: valkey/valkey:9.2.2-alpine@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
+    cpus: 0.2
+    mem_limit: 256m
+    pids_limit: 64
+    stop_grace_period: 30s
+    command: [valkey-server, --aclfile, /run/secrets/valkey_acl, --maxmemory, 128mb, --maxmemory-policy, noeviction, --appendonly, "yes", --appendfsync, everysec, --save, ""]
+    secrets: [valkey_acl, valkey_password]
+    volumes:
+      - cache:/data
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "VALKEYCLI_AUTH=$$(cat /run/secrets/valkey_password) valkey-cli ping | grep -qx PONG"]
+
+  garage:
+    <<: *common
+    image: dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+    hostname: shizhi-garage
+    cpus: 0.4
+    mem_limit: 512m
+    pids_limit: 96
+    stop_grace_period: 45s
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      RUST_LOG: warn
+    secrets: [garage_rpc]
+    volumes:
+      - objects:/var/lib/garage
+      - ./garage.toml:/etc/garage.toml:ro
+    healthcheck:
+      <<: *health
+      test: ["CMD", "/garage", "status"]
+
+  s3-check:
+    profiles: [verify]
+    image: curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+    entrypoint: ["/bin/sh", "-eu"]
+    networks: [private]
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 0.1
+    mem_limit: 64m
+    pids_limit: 16
+    secrets: [s3_access_key, s3_secret_key]
+
+networks:
+  private:
+    internal: true
+
+volumes:
+  pgdata:
+  cache:
+  objects:
+
+secrets:
+  pg_admin:
+    file: ./secrets/pg_admin
+  pg_migrator:
+    file: ./secrets/pg_migrator
+  pg_app:
+    file: ./secrets/pg_app
+  valkey_password:
+    file: ./secrets/valkey_password
+  valkey_acl:
+    file: ./secrets/valkey_acl
+  garage_rpc:
+    file: ./secrets/garage_rpc
+  s3_access_key:
+    file: ./secrets/s3_access_key
+  s3_secret_key:
+    file: ./secrets/s3_secret_key

@@ -1,0 +1,38 @@
+name: shizhi-app
+services:
+  app:
+    image: shizhi-app:local
+    build:
+      context: ..
+      dockerfile: deploy/app.Dockerfile
+    restart: unless-stopped
+    user: "10001:10001"
+    ports:
+      - "127.0.0.1:18741:18741"
+    environment:
+      STUDY_DB: /app/data/study.sqlite3
+      STUDY_TIMEZONE: Asia/Shanghai
+    volumes:
+      - ../state:/app/data
+      - ../config/app.env:/app/.env:ro
+      - ../config/web.sha256:/run/web.sha256:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,nosuid,noexec,nodev
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 96
+    healthcheck:
+      test: ["CMD", "python", "-c", "import http.client as h; c=h.HTTPConnection('127.0.0.1',18741,timeout=3); c.request('GET','/api/overview'); assert c.getresponse().status==401"]
+      interval: 30s
+      start_period: 15s
+      start_interval: 2s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

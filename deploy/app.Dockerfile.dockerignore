@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!server/
+server/**
+!server/*.py
+!server/agent/
+!server/agent/*.py
+!server/schema.sql
+!web/
+web/**
+!web/dist/
+!web/dist/**
+!deploy/
+deploy/**
+!deploy/serve.py
